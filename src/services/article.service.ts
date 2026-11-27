@@ -8,20 +8,21 @@ export const createArticle = async (articleData: any) => {
   });
 };
 
-export const getArticles = async (hashtags?: string) => {
-  const filter: any = {
+export const getArticles = async (
+  hashtags?: string[]
+) => {
+  const filter: Record<string, unknown> = {
     status: "published",
   };
 
-  if (hashtags) {
+  if (hashtags?.length) {
     filter.hashtags = {
-      $in: hashtags.split(","),
+      $all: hashtags,
     };
   }
 
   return Article.find(filter);
 };
-
 export const publishArticle = async (
   id: string
 ) => {

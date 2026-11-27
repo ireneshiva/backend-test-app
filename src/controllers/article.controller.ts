@@ -20,19 +20,20 @@ export const createArticle = async (
 };
 
 export const getArticles = async (
-  req: Request<ArticleParams>,
+  req: Request,
   res: Response
 ) => {
+  const hashtags = req.query.hashtags
+    ? (req.query.hashtags as string)
+        .split(",")
+        .map((tag) => tag.trim())
+    : undefined;
 
   const articles = await articleService.getArticles(
-    req.query.hashtags as string
+    hashtags
   );
 
-  return sendResponse(
-    res,
-    200,
-    articles
-  );
+  return sendResponse(res, 200, articles);
 };
 
 export const publishArticle = async (

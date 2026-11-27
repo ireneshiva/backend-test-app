@@ -1,21 +1,8 @@
-# Articles API
+# Backend Test App
 
 A REST API built with Node.js, Express, TypeScript, and MongoDB for managing articles.
 
-The application supports creating, retrieving, publishing, and deleting articles while following a production-oriented structure with separated layers, request validation, and centralized error handling.
-
-## Features
-
-- Create articles
-- Retrieve all articles
-- Retrieve an article by ID
-- Publish an article
-- Delete an article
-- Request validation
-- Centralized error handling
-- Service layer for business logic
-
-## Tech Stack
+## Technologies
 
 - Node.js
 - Express
@@ -23,14 +10,27 @@ The application supports creating, retrieving, publishing, and deleting articles
 - MongoDB
 - Mongoose
 
-## Getting Started
+---
 
-### Prerequisites
+# Prerequisites
+
+Before running the application, make sure you have installed:
 
 - Node.js
-- MongoDB
+- npm
+- MongoDB Community Server
 
-### Installation
+Verify your installation:
+
+```bash
+node -v
+npm -v
+mongod --version
+```
+
+---
+
+# Installation
 
 Clone the repository:
 
@@ -45,70 +45,323 @@ Install dependencies:
 npm install
 ```
 
+---
+
+# Configuration
+
 Create a `.env` file in the project root:
 
 ```env
-PORT=3000
-MONGODB_URI=mongodb://localhost:27017/articles-db
+PORT=....
+MONGODB_URI=mongodb://....
 ```
 
-### Run MongoDB
+---
 
-Make sure your MongoDB instance is running.
+# Running MongoDB
 
-### Run the application
+Start MongoDB locally:
 
-Development mode:
+```bash
+mongod
+```
+
+By default, MongoDB will be available at:
+
+```text
+mongodb://localhost:27017
+```
+
+---
+
+# Running the Application
+
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Build the project:
-
-```bash
-npm run build
-```
-
-Run the compiled version:
-
-```bash
-npm start
-```
-
-The API will be available at:
+If everything is configured correctly, you should see:
 
 ```text
-http://localhost:3000
+Server running on port 3000
+MongoDB connected
 ```
 
-## Project Structure
+---
+
+# API Endpoints
+
+## Create an Article
+
+**POST** `/articles`
+
+Request body:
+
+```json
+{
+  "title": "My First Article",
+  "content": "Lorem ipsum",
+  "status": "draft"
+}
+```
+
+Response:
+
+```json
+{
+  "_id": "...",
+  "title": "My First Article",
+  "content": "Lorem ipsum",
+  "author": "Brian Fox",
+  "status": "draft"
+}
+```
+
+---
+
+## Get All Articles
+
+**GET** `/articles`
+
+- Only published articles are returned by the article listing endpoint.
+  The specification explicitly refers to "public posts", therefore draft articles are considered non-public content and are excluded from the results until they are published.
+
+---
+
+## Get an Article by ID
+
+**GET** `/articles/:id`
+
+- Only published articles are returned by the article listing endpoint.
+  The specification explicitly refers to "public posts", therefore draft articles are considered non-public content and are excluded from the results until they are published.
+
+---
+
+## Publish an Article
+
+**PATCH** `/articles/:id/publish`
+
+Changes the article status from:
 
 ```text
-src/
-├── controllers/
+draft → published
+```
+
+If the article has already been published:
+
+```json
+{
+  "message": "Article already published"
+}
+```
+
+---
+
+## Delete an Article
+
+**DELETE** `/articles/:id`
+
+Response:
+
+```http
+204 No Content
+```
+
+---
+
+# Project Structure
+
+```text
+src
+├── controllers
 │   └── article.controller.ts
-├── middleware/
-│   ├── error.middleware.ts
-│   └── validation.middleware.ts
-├── models/
-│   └── article.model.ts
-├── routes/
-│   └── article.routes.ts
-├── services/
-│   └── article.service.ts
-├── validators/
-│   └── article.validator.ts
-├── utils/
+│
+├── errors
 │   └── AppError.ts
+│
+├── middleware
+│   ├── error.middleware.ts
+│   └── validator.middleware.ts
+│
+├── models
+│   └── Article.ts
+│
+├── routes
+│   └── article.routes.ts
+│
+├── services
+│   └── article.service.ts
+│
+├── types
+│   └── article.types.ts
+│
+├── utils
+│   ├── apiResponse.ts
+│   └── asyncHandler.ts
+│
 ├── app.ts
 └── server.ts
 ```
 
-## Design Decisions
+---
 
-- Business logic is placed in a dedicated service layer to keep controllers lightweight.
-- Errors are handled through a centralized middleware to provide consistent API responses.
-- The `status` field is implemented as an enum (`draft` | `published`) to ensure valid article states.
-- Publishing an article is exposed through a dedicated endpoint as it represents a business action rather than a generic update.
-- The project follows a layered architecture to improve maintainability and scalability.
+# Design Decisions
+
+## Naming: "Article" instead of "Post"
+
+The original exercise used the term `Post`. During development, the domain model was renamed to `Article`.
+
+Reasons:
+
+- Avoid confusion with the HTTP `POST` method.
+- Improve readability when discussing API endpoints and business concepts.
+- Make the domain language more explicit and self-descriptive.
+
+For example:
+
+```text
+POST /articles
+```
+
+is easier to understand than:
+
+```text
+POST /posts
+```
+
+because the HTTP verb and the resource represent different concepts.
+
+
+## Controller-Service Separation
+
+Business logic is implemented within the service layer, while controllers are responsible only for handling HTTP requests and responses.
+
+Benefits:
+
+- Cleaner controllers
+- Better separation of concerns
+- Easier testing
+- More maintainable and scalable architecture
+
+---
+
+## Centralized Error Handling
+
+Errors are managed through:
+
+- A custom `AppError` class
+- A global error-handling middleware
+
+This approach ensures consistent error responses across the application and prevents duplicated error-handling logic.
+
+Example:
+
+```json
+{
+  "message": "Article not found"
+}
+```
+
+---
+
+## Mongoose for Data Access
+
+Mongoose was chosen because it provides:
+
+- Schema definitions
+- Built-in validation
+- Strong TypeScript integration
+- A straightforward API for MongoDB operations
+
+---
+
+## Article Status as an Enum
+
+The `status` field is restricted to a predefined set of values:
+
+```ts
+enum ArticleStatus {
+  DRAFT = "draft",
+  PUBLISHED = "published"
+}
+```
+
+Reasons:
+
+- Prevents invalid values
+- Improves type safety
+- Clearly documents the supported states
+
+---
+
+## Default Author
+
+All articles are created with:
+
+```text
+Brian Fox
+```
+
+regardless of any value provided by the client.
+
+This decision simulates a business rule where the author is determined by the system rather than user input.
+
+---
+
+## Hashtag Filtering Strategy
+
+The article listing endpoint supports filtering by one or more hashtags through query parameters.
+
+Example:
+
+```http
+GET /articles?hashtags=nodejs,typescript
+```
+
+The implementation uses MongoDB's `$all` operator:
+
+```js
+{
+  hashtags: {
+    $all: ["nodejs", "typescript"]
+  }
+}
+```
+
+This approach was intentionally chosen instead of using `$in`.
+
+Using `$all` ensures that an article must contain all requested hashtags to be included in the result set, providing more precise filtering and matching typical user search expectations.
+
+For example:
+
+- Searching for `nodejs,typescript` will return an article containing both hashtags.
+- An article containing only `nodejs` will not be returned.
+- An article containing only `typescript` will not be returned.
+
+This design allows the API to support more accurate content discovery while remaining easy to extend with additional filters in the future.
+
+## HTTP Status Codes
+
+| Operation | Status Code |
+|------------|------------|
+| Create Article | 201 Created |
+| Retrieve Article(s) | 200 OK |
+| Publish Article | 200 OK |
+| Delete Article | 204 No Content |
+| Resource Not Found | 404 Not Found |
+| Validation Error | 400 Bad Request |
+| Server Error | 500 Internal Server Error |
+
+---
+
+# Assumptions
+
+- Every article is authored by **Brian Fox**.
+- An article can only transition from `draft` to `published`.
+- Published articles cannot be reverted back to `draft`.
+- Data persistence is handled through a local MongoDB instance.
+- Authentication and authorization have been intentionally omitted to keep the exercise focused on API design and business logic.
+
+---

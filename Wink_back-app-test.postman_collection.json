@@ -14,7 +14,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"title\": \"My first article\",\r\n  \"body\": \"This is the content of my first article\"\r\n}",
+          "raw": "{\r\n  \"title\": \"My first article with hashtags\",\r\n  \"body\": \"This is the content of my first article 2\",\r\n  \"hashtag\": [\"nodejs\", \"typescript\"]\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -61,6 +61,32 @@
     },
     {
       "name": "GET published articles",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"title\": \"My first article\",\r\n  \"content\": \"This is the content of my first article\",\r\n  \"status\": \"published\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/articles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "articles"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET published articles with hashtags",
       "request": {
         "method": "POST",
         "header": [],

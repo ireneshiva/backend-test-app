@@ -14,7 +14,8 @@ const articleSchema = new Schema(
 
     hashtags: [
       {
-        type: [String]
+        type: String,
+        default: []
       }
     ],
 
